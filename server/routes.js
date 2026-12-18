@@ -42,8 +42,8 @@ function requireRole(...roles) {
 api.post('/auth/login', limit('login', 10, 60_000), h((req, res) => {
   const { role, secret } = req.body || {};
   const s = getSettings();
-  const stored = role === 'admin' ? s.admin_password_hash : role === 'kitchen' ? s.kitchen_pin_hash : null;
-  if (!stored || !verifySecret(secret ?? '', stored)) throw new HttpError(401, role === 'kitchen' ? 'Wrong PIN.' : 'Wrong password.');
+  const stored = { admin: s.admin_password_hash, kitchen: s.kitchen_pin_hash, waiter: s.waiter_pin_hash }[role];
+  if (!stored || !verifySecret(secret ?? '', stored)) throw new HttpError(401, role === 'admin' ? 'Wrong password.' : 'Wrong PIN.');
   res.json({ token: signToken({ role }, s.auth_secret), role });
 }));
 
@@ -138,11 +138,13 @@ tableApi.get('/visit/:sid', h((req, res) => {
 
 // ---------- staff (kitchen + admin) ----------
 const staff = express.Router();
-api.use('/staff', requireRole('kitchen', 'admin'), staff);
+api.use('/staff', requireRole('kitchen', 'waiter', 'admin'), staff);
 
 staff.get('/board', h((_req, res) => res.json({ orders: svc.activeOrders(), requests: svc.openRequests() })));
 
 staff.patch('/orders/:id', h((req, res) => {
+  // Waiters only deliver food; cooking steps and cancelling stay with the kitchen and admin.
+  if (req.staff.role === 'waiter' && req.body?.status !== 'served') throw new HttpError(403, 'Waiters can only mark food as served.');
   const { order, stockChanged } = svc.updateOrderStatus(Number(req.params.id), String(req.body?.status || ''));
   notify.orderUpdate(order);
   if (stockChanged) notify.menuUpdate();
@@ -155,6 +157,38 @@ staff.patch('/requests/:id', h((req, res) => {
   const r = svc.resolveRequest(Number(req.params.id));
   notify.requestUpdate(r);
   res.json(r);
+}));
+
+// ---------- floor (waiter app + admin) ----------
+const floor = express.Router();
+api.use('/floor', requireRole('waiter', 'admin'), floor);
+
+floor.get('/tables', h((_req, res) => res.json(svc.floorTables())));
+floor.get('/tables/:id', h((req, res) => res.json(svc.floorTable(Number(req.params.id)))));
+floor.get('/menu', h((_req, res) => res.json(svc.publicMenu())));
+
+// Take an order at the table for guests who don't use the QR menu.
+floor.post('/tables/:id/orders', h((req, res) => {
+  const table = db.prepare('SELECT * FROM tables WHERE id = ? AND active = 1').get(Number(req.params.id));
+  if (!table) throw new HttpError(404, 'Table not found.');
+  const { order, stockChanged } = svc.placeOrder(table, req.body || {});
+  notify.orderNew(order);
+  notify.sessionUpdate(svc.sessionSummary(svc.openSession(table.id)));
+  if (stockChanged) notify.menuUpdate();
+  res.status(201).json(order);
+}));
+
+// Waiters settle cash bills at the table. UPI and counter payments are confirmed by the admin.
+floor.post('/sessions/:id/cash', h((req, res) => {
+  const session = db.prepare('SELECT * FROM table_sessions WHERE id = ?').get(Number(req.params.id));
+  if (!session) throw new HttpError(404, 'Bill not found.');
+  if (req.staff.role === 'waiter' && session.payment_method && session.payment_method !== 'cash') {
+    throw new HttpError(403, 'This table chose to pay online or at the counter. The manager confirms those payments.');
+  }
+  const s = svc.markPaid(session.id, 'cash');
+  notify.sessionUpdate(s);
+  notify.requestUpdate({ table_id: s.table_id, status: 'done', all: true });
+  res.json(s);
 }));
 
 // ---------- admin ----------
@@ -405,7 +439,7 @@ admin.put('/settings', h((req, res) => {
 }));
 
 admin.put('/credentials', h((req, res) => {
-  const { current_password, new_password, new_kitchen_pin } = req.body || {};
+  const { current_password, new_password, new_kitchen_pin, new_waiter_pin } = req.body || {};
   if (!verifySecret(current_password ?? '', getSettings().admin_password_hash)) throw new HttpError(401, 'Current password is wrong.');
   if (new_password !== undefined && new_password !== '') {
     if (String(new_password).length < 6) throw new HttpError(400, 'Password must be at least 6 characters.');
@@ -414,6 +448,10 @@ admin.put('/credentials', h((req, res) => {
   if (new_kitchen_pin !== undefined && new_kitchen_pin !== '') {
     if (!/^\d{4,8}$/.test(String(new_kitchen_pin))) throw new HttpError(400, 'Kitchen PIN must be 4–8 digits.');
     setSetting('kitchen_pin_hash', hashSecret(new_kitchen_pin));
+  }
+  if (new_waiter_pin !== undefined && new_waiter_pin !== '') {
+    if (!/^\d{4,8}$/.test(String(new_waiter_pin))) throw new HttpError(400, 'Waiter PIN must be 4–8 digits.');
+    setSetting('waiter_pin_hash', hashSecret(new_waiter_pin));
   }
   res.json({ ok: true });
 }));

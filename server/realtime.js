@@ -8,6 +8,7 @@ let io = null;
  * Rooms:
  *   table:<id>  every phone at that table
  *   kitchen     kitchen display + admin
+ *   floor       waiter app + admin (bills, payments)
  *   admin       admin dashboard only
  *   customers   every customer phone (menu / stock changes)
  */
@@ -19,7 +20,9 @@ export function attachRealtime(httpServer) {
     if (staffToken) {
       const p = verifyToken(staffToken, getSettings().auth_secret);
       if (!p) return socket.disconnect(true);
+      // Kitchen, waiters and admins all see orders and table calls; 'floor' adds bill updates.
       socket.join('kitchen');
+      if (p.role === 'admin' || p.role === 'waiter') socket.join('floor');
       if (p.role === 'admin') socket.join('admin');
       return;
     }
@@ -43,7 +46,7 @@ export const notify = {
   orderDeleted: (order) => emit(['kitchen', `table:${order.table_id}`], 'order:deleted', { id: order.id, table_id: order.table_id }),
   requestNew: (req) => emit(['kitchen', `table:${req.table_id}`], 'request:new', req),
   requestUpdate: (req) => emit(['kitchen', `table:${req.table_id}`], 'request:update', req),
-  sessionUpdate: (s) => emit(['admin', `table:${s.table_id}`], 'session:update', s),
+  sessionUpdate: (s) => emit(['floor', `table:${s.table_id}`], 'session:update', s),
   menuUpdate: () => emit(['customers', 'admin'], 'menu:update', {}),
   tableRevoked: (tableId) => emit(`table:${tableId}`, 'table:revoked', {}),
 };

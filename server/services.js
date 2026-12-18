@@ -385,3 +385,35 @@ export function overview() {
     low_stock: db.prepare('SELECT id, name, stock FROM menu_items WHERE stock IS NOT NULL AND stock <= 5 AND available = 1 ORDER BY stock').all(),
   };
 }
+
+// ---------- floor (waiter app) ----------
+/** Every table with what needs doing there, for the waiter's table map. */
+export function floorTables() {
+  const tables = db.prepare('SELECT id, label, seats FROM tables WHERE active = 1 ORDER BY id').all();
+  const count = (sql) => new Map(db.prepare(sql).all().map((r) => [r.table_id, r.n]));
+  const ready = count("SELECT table_id, COUNT(*) AS n FROM orders WHERE status = 'ready' GROUP BY table_id");
+  const cooking = count("SELECT table_id, COUNT(*) AS n FROM orders WHERE status IN ('placed','accepted','preparing') GROUP BY table_id");
+  const calls = count("SELECT table_id, COUNT(*) AS n FROM service_requests WHERE status = 'open' GROUP BY table_id");
+  return tables.map((t) => {
+    const s = openSession(t.id);
+    return {
+      ...t,
+      session: s ? sessionSummary(s) : null,
+      ready: ready.get(t.id) || 0,
+      cooking: cooking.get(t.id) || 0,
+      calls: calls.get(t.id) || 0,
+    };
+  });
+}
+
+export function floorTable(tableId) {
+  const t = db.prepare('SELECT id, label, seats, active FROM tables WHERE id = ?').get(tableId);
+  if (!t || !t.active) throw new HttpError(404, 'Table not found.');
+  const s = openSession(t.id);
+  return {
+    table: t,
+    session: sessionSummary(s),
+    orders: s ? sessionOrders(s.id) : [],
+    requests: tableRequests(t.id),
+  };
+}

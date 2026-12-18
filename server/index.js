@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { seeded, UPLOAD_DIR } from './db.js';
+import { seeded, newWaiterPin, UPLOAD_DIR } from './db.js';
 import { api } from './routes.js';
 import { attachRealtime } from './realtime.js';
 
@@ -25,6 +25,7 @@ export function createApp() {
   const page = (file) => (_req, res) => res.sendFile(path.join(pub, file));
   app.get('/t/:token', page('table.html'));
   app.get('/kitchen', page('kitchen.html'));
+  app.get('/waiter', page('waiter.html'));
   app.get('/admin', page('admin.html'));
   // Uploaded photos get a new file name on every upload, so they can be cached for long.
   app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true }), (_req, res) => res.status(404).end());
@@ -56,11 +57,13 @@ if (isMain) {
     console.log(`\n  DineFlow is running`);
     console.log(`  Admin dashboard : ${local}/admin`);
     console.log(`  Kitchen display : ${local}/kitchen`);
+    console.log(`  Waiter app      : ${local}/waiter`);
     if (lan) console.log(`  On your Wi-Fi   : http://${lan}:${port}  (QR codes point here; set a public URL in Settings to change it)`);
     if (seeded) {
       console.log(`\n  First run: admin password "${seeded.adminPassword}", kitchen PIN "${seeded.kitchenPin}".`);
       console.log('  Change both in Admin → Settings.');
     }
+    if (newWaiterPin) console.log(`  Waiter PIN "${newWaiterPin}" created. Change it in Admin → Settings.`);
     console.log('');
   });
 }

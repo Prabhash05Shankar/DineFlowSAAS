@@ -205,3 +205,12 @@ function seed() {
 }
 
 export const seeded = seed();
+
+// Added after the first release: databases created before the waiter app get a waiter PIN on start-up.
+function ensureWaiterPin() {
+  if (db.prepare("SELECT 1 FROM settings WHERE key = 'waiter_pin_hash'").get()) return null;
+  const waiterPin = process.env.WAITER_PIN || '5678';
+  setSetting('waiter_pin_hash', hashSecret(waiterPin));
+  return waiterPin;
+}
+export const newWaiterPin = ensureWaiterPin();

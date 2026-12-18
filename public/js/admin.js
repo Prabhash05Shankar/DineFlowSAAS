@@ -651,6 +651,7 @@ async function renderSettings() {
         <label class="field"><span>Current admin password</span><input class="input" type="password" name="current_password" autocomplete="current-password" required></label>
         <label class="field"><span>New admin password</span><input class="input" type="password" name="new_password" autocomplete="new-password" minlength="6" placeholder="Leave empty to keep"></label>
         <label class="field"><span>New kitchen PIN</span><input class="input" name="new_kitchen_pin" inputmode="numeric" pattern="\\d{4,8}" placeholder="4–8 digits, empty to keep"></label>
+        <label class="field"><span>New waiter PIN</span><input class="input" name="new_waiter_pin" inputmode="numeric" pattern="\\d{4,8}" placeholder="4–8 digits, empty to keep"></label>
       </div>
       <div class="row" style="justify-content:flex-end"><button class="btn">Update sign-in</button></div>
     </form>`;

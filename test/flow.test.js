@@ -2,6 +2,7 @@
 process.env.DB_PATH = ':memory:';
 process.env.ADMIN_PASSWORD = 'secret-admin';
 process.env.KITCHEN_PIN = '4321';
+process.env.WAITER_PIN = '8765';
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -293,4 +294,67 @@ test('dish photos: upload, served to phones, replace, remove; non-images refused
   await new Promise((r) => setTimeout(r, 50));
   assert.equal((await fetch(base + url2)).status, 404);
   assert.equal((await req('/admin/menu', { token: adminToken })).body.items.find((i) => i.id === naan.id).image_url, '');
+});
+
+test('waiter app: sees ready food and calls, serves, takes orders, collects cash', async () => {
+  const w = await req('/auth/login', { method: 'POST', body: { role: 'waiter', secret: '8765' } });
+  assert.equal(w.status, 200);
+  const waiterToken = w.body.token;
+  assert.equal((await req('/auth/login', { method: 'POST', body: { role: 'waiter', secret: '0000' } })).status, 401);
+
+  // Waiters can't reach the admin area.
+  assert.equal((await req('/admin/overview', { token: waiterToken })).status, 401);
+  assert.equal((await req('/floor/tables', { token: kitchenToken })).status, 401);
+
+  const tables = (await req('/floor/tables', { token: waiterToken })).body;
+  const t4 = tables.find((t) => t.label === 'T4');
+  const t4full = (await req('/admin/tables', { token: adminToken })).body.tables.find((t) => t.id === t4.id);
+  const waiterSocket = await socket({ staffToken: waiterToken });
+  const naan = (await req('/admin/menu', { token: adminToken })).body.items.find((i) => i.name === 'Butter Naan');
+
+  // Waiter takes an order for a guest without a phone; the kitchen gets it.
+  const kitchen = await socket({ staffToken: kitchenToken });
+  const kHears = nextEvent(kitchen, 'order:new');
+  const o = await req(`/floor/tables/${t4.id}/orders`, { method: 'POST', body: { items: [{ id: naan.id, qty: 2 }], note: 'extra butter' }, token: waiterToken });
+  assert.equal(o.status, 201);
+  assert.equal((await kHears).table_label, 'T4');
+
+  // Waiters only serve; they can't run the kitchen steps.
+  assert.equal((await req(`/staff/orders/${o.body.id}`, { method: 'PATCH', body: { status: 'accepted' }, token: waiterToken })).status, 403);
+
+  // Kitchen marks it ready → the waiter is told which table, then serves it.
+  const wHearsReady = nextEvent(waiterSocket, 'order:update');
+  await req(`/staff/orders/${o.body.id}`, { method: 'PATCH', body: { status: 'ready' }, token: kitchenToken });
+  const ready = await wHearsReady;
+  assert.equal(ready.status, 'ready');
+  assert.equal(ready.table_label, 'T4');
+  assert.equal((await req('/floor/tables', { token: waiterToken })).body.find((t) => t.id === t4.id).ready, 1);
+  assert.equal((await req(`/staff/orders/${o.body.id}`, { method: 'PATCH', body: { status: 'served' }, token: waiterToken })).status, 200);
+
+  // A guest call reaches the waiter, who marks it done.
+  const wHearsCall = nextEvent(waiterSocket, 'request:new');
+  await req(`/t/${t4full.token}/requests`, { method: 'POST', body: { type: 'water' } });
+  const callEv = await wHearsCall;
+  assert.equal(callEv.table_label, 'T4');
+  assert.equal((await req(`/staff/requests/${callEv.id}`, { method: 'PATCH', token: waiterToken })).status, 200);
+
+  // Guest asks to pay cash → waiter sees it, collects, bill closes.
+  const wHearsBill = nextEvent(waiterSocket, 'session:update');
+  await req(`/t/${t4full.token}/pay`, { method: 'POST', body: { method: 'cash' } });
+  const billEv = await wHearsBill;
+  assert.equal(billEv.payment_method, 'cash');
+  const detail = (await req(`/floor/tables/${t4.id}`, { token: waiterToken })).body;
+  assert.equal(detail.orders.length, 1);
+  assert.equal(detail.session.bill.subtotal, naan.price * 2);
+  const paid = await req(`/floor/sessions/${detail.session.id}/cash`, { method: 'POST', token: waiterToken });
+  assert.equal(paid.status, 200);
+  assert.equal(paid.body.payment_status, 'paid');
+  assert.equal((await req('/floor/tables', { token: waiterToken })).body.find((t) => t.id === t4.id).session, null);
+
+  // Counter / UPI bills stay with the manager.
+  const o2 = await req(`/floor/tables/${t4.id}/orders`, { method: 'POST', body: { items: [{ id: naan.id, qty: 1 }] }, token: waiterToken });
+  await req(`/t/${t4full.token}/pay`, { method: 'POST', body: { method: 'counter' } });
+  const sid = (await req(`/floor/tables/${t4.id}`, { token: waiterToken })).body.session.id;
+  assert.equal(o2.status, 201);
+  assert.equal((await req(`/floor/sessions/${sid}/cash`, { method: 'POST', token: waiterToken })).status, 403);
 });

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f1a17">
+  <title>Waiter · DineFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/waiter.css">
+</head>
+<body>
+  <div id="login" class="login-wrap" hidden>
+    <form class="card login-card stack" id="login-form">
+      <div class="row"><span class="brand-mark">D</span><div><h1 style="font-size:1.2rem">Waiter</h1><p class="muted small">Enter the waiter PIN</p></div></div>
+      <input class="input" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="Waiter PIN" required>
+      <button class="btn primary lg block">Start shift</button>
+      <p class="muted small">Kitchen? <a href="/kitchen">Kitchen display</a> · Owner? <a href="/admin">Admin</a></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="w-top">
+      <div class="row"><span class="brand-mark">D</span><div><h1>Floor</h1><p class="small" id="r-name"></p></div><span class="conn" id="conn" title="Live connection"></span></div>
+      <div class="row">
+        <button class="icon-btn" id="sound" aria-label="Sound"></button>
+        <button class="icon-btn text" id="logout">Sign out</button>
+      </div>
+    </header>
+
+    <main id="view-tasks" class="w-view"></main>
+    <main id="view-tables" class="w-view" hidden></main>
+
+    <nav class="tabs" aria-label="Sections">
+      <button data-view="tasks" class="on"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#bell"></use></svg>Tasks <i class="badge" id="tasks-badge" hidden></i></button>
+      <button data-view="tables"><svg class="ic" aria-hidden="true"><use href="/img/icons.svg#table"></use></svg>Tables</button>
+    </nav>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/waiter.js"></script>
+</body>
+</html>

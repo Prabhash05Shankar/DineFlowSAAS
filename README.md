@@ -16,6 +16,12 @@ QR-based restaurant ordering. Every table gets its own QR code. Guests scan it t
 - New / Cooking / Ready columns, order timers that turn amber and then red, a chime on new orders
 - Waiter calls and bill requests appear as alerts at the top
 
+**Waiter app** (`/waiter`, PIN login, made for phones)
+- **Tasks:** food ready to serve with a big "Serve to Table X", table calls (waiter, water, bill) and cash bills to collect. Each comes with a chime and vibration
+- **Tables:** live map of every table: free or seated, bill so far, food ready, calls, bill requested
+- Open a table to see its orders and bill, **take an order** for guests who don't use the QR menu, or **collect cash and close the bill**
+- Waiters can only mark food as served. Cooking steps and cancelling stay with the kitchen and admin, and UPI and counter payments are confirmed by the admin
+
 **Owner / admin dashboard** (`/admin`, password login)
 - Live: today's revenue and orders, occupied tables, payments to confirm, calls from tables, orders in progress, top dishes, low stock
 - Orders: every order with filters. **Cancel** keeps it on record but takes it off the bill; **Delete** removes it completely. Unserved items go back into stock, and the kitchen and the guest's phone update live. Orders on a paid bill are locked
@@ -37,10 +43,11 @@ The server prints its addresses:
 ```
 Admin dashboard : http://localhost:3000/admin
 Kitchen display : http://localhost:3000/kitchen
+Waiter app      : http://localhost:3000/waiter
 On your Wi-Fi   : http://192.168.x.x:3000   (QR codes point here)
 ```
 
-On first run it seeds a sample menu and 8 tables. The admin password is `admin123` and the kitchen PIN is `1234`. **Change both in Admin → Settings.** You can also set them before the first run with `ADMIN_PASSWORD` and `KITCHEN_PIN`.
+On first run it seeds a sample menu and 8 tables. The admin password is `admin123`, the kitchen PIN is `1234` and the waiter PIN is `5678`. **Change them in Admin → Settings.** You can also set them before the first run with `ADMIN_PASSWORD`, `KITCHEN_PIN` and `WAITER_PIN`.
 
 To try it from a phone, connect the phone to the same Wi-Fi as the computer and scan a code from **Admin → Tables & QR**.
 
@@ -52,12 +59,13 @@ To try it from a phone, connect the phone to the same Wi-Fi as the computer and 
 | `DB_PATH` | `data/dineflow.db` | SQLite file (`:memory:` for throwaway) |
 | `PUBLIC_URL` | LAN address | Address printed in QR codes. Admin → Settings → Public URL overrides it |
 | `UPLOAD_DIR` | `data/uploads` | Where uploaded dish photos are stored |
-| `ADMIN_PASSWORD` / `KITCHEN_PIN` | `admin123` / `1234` | Used only when the database is first created |
+| `ADMIN_PASSWORD` / `KITCHEN_PIN` / `WAITER_PIN` | `admin123` / `1234` / `5678` | Used only when they are first created |
 
 ## How payment works
 
 - **Online (UPI):** set your UPI ID in Settings. The guest taps *Open UPI app*, which opens a `upi://pay` link with the exact amount, pays, then taps *I've paid* (they can add the UTR). The bill shows up under *Payments to confirm*. Check the credit in your UPI app and press **Mark paid**.
-- **Cash / counter:** staff are alerted, collect the payment and press **Mark paid**.
+- **Cash:** the waiter is alerted, collects the cash at the table and taps **Cash collected** in the waiter app. The admin can also press **Mark paid**.
+- **Counter:** the admin is alerted and presses **Mark paid** after taking the payment.
 
 Marking a bill paid closes the table: the next guests start a fresh bill, and the guest's phone switches to the review screen.
 
@@ -74,15 +82,16 @@ The tests run the full flow end to end against a real server with an in-memory d
 ```
 server/
   index.js     HTTP server, static pages, LAN address for QR codes
-  routes.js    REST API: /api/t/:token (guest), /api/staff, /api/admin, /api/auth
+  routes.js    REST API: /api/t/:token (guest), /api/staff, /api/floor (waiter), /api/admin, /api/auth
   services.js  Orders, stock, bills, payments, requests, reviews, stats
-  realtime.js  Socket.IO rooms: table:<id>, kitchen, admin, customers
+  realtime.js  Socket.IO rooms: table:<id>, kitchen, floor, admin, customers
   db.js        Schema, settings and first-run seed
   auth.js      scrypt password hashing and signed staff tokens
 public/
   table.html   Guest app (opened from the QR code)
   kitchen.html Kitchen display
   admin.html   Owner dashboard
+  waiter.html  Waiter app
 test/          End-to-end tests (node:test)
 ```
 
