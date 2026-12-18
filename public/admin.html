@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · DineFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div id="login" class="login-wrap" hidden>
+    <form class="card login-card stack" id="login-form">
+      <div class="row"><span class="brand-mark">D</span><div><h1 style="font-size:1.2rem">DineFlow admin</h1><p class="muted small">Owner &amp; manager sign-in</p></div></div>
+      <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+      <button class="btn primary lg block">Sign in</button>
+      <p class="muted small">Kitchen staff? <a href="/kitchen">Open the kitchen display</a></p>
+    </form>
+  </div>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="side">
+      <div class="row brand"><span class="brand-mark">D</span><div><b id="side-name">DineFlow</b><p class="muted small">Admin</p></div></div>
+      <nav id="nav">
+        <button data-tab="live" class="on"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#chart"></use></svg> Live <i class="dot" id="live-dot" hidden></i></button>
+        <button data-tab="orders"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#list"></use></svg> Orders</button>
+        <button data-tab="menu"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#book"></use></svg> Menu &amp; stock</button>
+        <button data-tab="tables"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#qr"></use></svg> Tables &amp; QR</button>
+        <button data-tab="bills"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#receipt"></use></svg> Bills</button>
+        <button data-tab="reviews"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#star"></use></svg> Reviews</button>
+        <button data-tab="settings"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#sliders"></use></svg> Settings</button>
+      </nav>
+      <div class="side-foot">
+        <a class="btn small block" href="/kitchen" target="_blank" rel="noopener">Open kitchen display <svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#external"></use></svg></a>
+        <button class="btn small ghost block" id="logout">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="tab-live" class="tab"></section>
+      <section id="tab-orders" class="tab" hidden></section>
+      <section id="tab-menu" class="tab" hidden></section>
+      <section id="tab-tables" class="tab" hidden></section>
+      <section id="tab-bills" class="tab" hidden></section>
+      <section id="tab-reviews" class="tab" hidden></section>
+      <section id="tab-settings" class="tab" hidden></section>
+    </main>
+  </div>
+
+  <div id="print-sheet" class="print-sheet"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

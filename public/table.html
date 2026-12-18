@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d9480f">
+  <title>Menu</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/table.css">
+</head>
+<body>
+  <div id="boot" class="empty"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#utensils"></use></svg></div>Loading the menu…</div>
+
+  <div id="fatal" class="empty" hidden>
+    <div class="hero-ic warn"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#alert"></use></svg></div>
+    <p id="fatal-msg"></p>
+  </div>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div class="spread">
+        <div>
+          <h1 id="r-name"></h1>
+          <p class="muted small" id="r-tagline"></p>
+        </div>
+        <span class="table-badge" id="t-label"></span>
+      </div>
+      <div class="quick" role="group" aria-label="Quick help">
+        <button class="quick-btn" data-req="waiter"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#bell"></use></svg><b>Call waiter</b></button>
+        <button class="quick-btn" data-req="water"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#droplet"></use></svg><b>Water</b></button>
+        <button class="quick-btn" id="wifi-btn"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#wifi"></use></svg><b>Wi-Fi</b></button>
+        <button class="quick-btn" data-go="bill"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#receipt"></use></svg><b>Bill</b></button>
+      </div>
+    </header>
+
+    <!-- MENU -->
+    <main id="view-menu" class="view">
+      <div class="menu-tools">
+        <div class="search">
+          <input class="input" id="q" type="search" placeholder="Search dishes" autocomplete="off" aria-label="Search dishes">
+        </div>
+        <label class="veg-toggle"><input type="checkbox" id="veg-only"> <span class="veg-mark"></span> Veg only</label>
+      </div>
+      <nav class="chips" id="chips" aria-label="Menu categories"></nav>
+      <div id="menu"></div>
+    </main>
+
+    <!-- ORDERS -->
+    <main id="view-orders" class="view" hidden>
+      <h2 class="view-title">Your orders</h2>
+      <div id="orders"></div>
+    </main>
+
+    <!-- BILL -->
+    <main id="view-bill" class="view" hidden>
+      <h2 class="view-title">Bill</h2>
+      <div id="bill"></div>
+    </main>
+
+    <!-- REVIEW -->
+    <main id="view-review" class="view" hidden>
+      <div id="review"></div>
+    </main>
+
+    <div class="cart-bar" id="cart-bar" hidden>
+      <button class="btn primary lg block" id="open-cart">
+        <span id="cart-count"></span>
+        <span class="grow"></span>
+        <span id="cart-total" class="num"></span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <nav class="tabs" aria-label="Sections">
+      <button data-go="menu" class="on"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#book"></use></svg>Menu</button>
+      <button data-go="orders"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#clock"></use></svg>Orders <i class="badge" id="orders-badge" hidden></i></button>
+      <button data-go="bill"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#receipt"></use></svg>Bill</button>
+    </nav>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/table.js"></script>
+</body>
+</html>

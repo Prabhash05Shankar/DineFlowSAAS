@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen display · DineFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/kitchen.css">
+</head>
+<body>
+  <div id="login" class="login-wrap" hidden>
+    <form class="card login-card stack" id="login-form">
+      <div class="row"><span class="brand-mark">D</span><div><h1 style="font-size:1.2rem">Kitchen display</h1><p class="muted small">Enter the kitchen PIN</p></div></div>
+      <input class="input" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="Kitchen PIN" required>
+      <button class="btn primary lg block">Open kitchen display</button>
+      <p class="muted small">Owner? <a href="/admin">Go to the admin dashboard</a></p>
+    </form>
+  </div>
+
+  <div id="kds" hidden>
+    <header class="kds-top">
+      <div class="row"><span class="brand-mark">D</span><h1>Kitchen</h1><span class="conn" id="conn" title="Live connection"></span></div>
+      <div class="row">
+        <span class="muted" id="clock"></span>
+        <button class="btn small" id="sound"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#volume"></use></svg> Sound on</button>
+        <button class="btn small" id="logout">Sign out</button>
+      </div>
+    </header>
+    <section class="alerts" id="alerts" aria-live="polite"></section>
+    <main class="board">
+      <section class="col" data-col="new"><h2>New <span class="count" id="c-new">0</span></h2><div class="list" id="l-new"></div></section>
+      <section class="col" data-col="cooking"><h2>Cooking <span class="count" id="c-cooking">0</span></h2><div class="list" id="l-cooking"></div></section>
+      <section class="col" data-col="ready"><h2>Ready to serve <span class="count" id="c-ready">0</span></h2><div class="list" id="l-ready"></div></section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/kitchen.js"></script>
+</body>
+</html>

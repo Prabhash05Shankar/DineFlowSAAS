@@ -1,0 +1,32 @@
+{
+  "name": "dineflow",
+  "version": "0.1.0",
+  "description": "QR-based restaurant ordering: table QR menus, live order tracking, kitchen display, billing and owner dashboard",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prabhash05Shankar/DineFlowSAAS.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Prabhash05Shankar/DineFlowSAAS/issues"
+  },
+  "homepage": "https://github.com/Prabhash05Shankar/DineFlowSAAS#readme",
+  "dependencies": {
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

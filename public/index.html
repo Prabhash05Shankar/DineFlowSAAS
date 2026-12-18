@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DineFlow · QR ordering for restaurants</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    .wrap { max-width: 980px; margin: 0 auto; padding: 48px 20px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); max-width: 16ch; }
+    .hero p { font-size: 1.15rem; color: var(--muted); max-width: 52ch; margin-top: 14px; }
+    .cta { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 48px; }
+    .features .card { padding: 18px; }
+    .features h3 { font-size: 1rem; margin: 8px 0 4px; }
+    .features .hero-ic { width: 52px; height: 52px; margin: 0; } .features .hero-ic .ic { width: 26px; height: 26px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row" style="margin-bottom:40px"><span class="brand-mark">D</span><b style="font-size:1.2rem">DineFlow</b></div>
+    <section class="hero">
+      <h1>Scan, order and pay from the table.</h1>
+      <p>Every table gets its own QR code. Guests see the menu on their phone, order without waiting, track their food live, call a waiter, get the Wi-Fi and pay their bill: all in one tap.</p>
+      <div class="cta">
+        <a class="btn primary lg" href="/admin">Owner dashboard</a>
+        <a class="btn lg" href="/kitchen">Kitchen display</a>
+      </div>
+    </section>
+    <section class="features">
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#qr"></use></svg></div><h3>QR per table</h3><p class="muted small">Print-ready codes. Replace one any time without touching the others.</p></div>
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#phone"></use></svg></div><h3>Digital menu</h3><p class="muted small">Categories, veg filter, search, ratings and live sold-out status.</p></div>
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#clock"></use></svg></div><h3>Live order tracking</h3><p class="muted small">Sent → Accepted → Cooking → Ready → Served, pushed to the guest's phone.</p></div>
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#chef"></use></svg></div><h3>Kitchen display</h3><p class="muted small">Tickets with timers, chime on new orders, waiter calls on screen.</p></div>
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#receipt"></use></svg></div><h3>Bill &amp; payment</h3><p class="muted small">UPI, cash at the table or pay at the counter, as the guest prefers.</p></div>
+      <div class="card"><div class="hero-ic brand"><svg class="ic " aria-hidden="true" focusable="false"><use href="/img/icons.svg#star"></use></svg></div><h3>Reviews</h3><p class="muted small">Guests rate the visit and each dish right after paying.</p></div>
+    </section>
+  </div>
+</body>
+</html>
