@@ -12,7 +12,7 @@ const NEXT = {
   placed: [['accepted', 'Accept', 'primary']],
   accepted: [['preparing', 'Start cooking', 'primary']],
   preparing: [['ready', 'Mark ready', 'ok']],
-  ready: [['served', 'Served', 'ok']],
+  ready: [['served', 'Served', 'ok']], // label gets the table added in ticket()
 };
 
 async function start() {
@@ -111,6 +111,12 @@ function ticket(o) {
   const heat = mins >= 25 ? 'late' : mins >= 15 ? 'warm' : '';
   return `
     <article class="ticket ${heat}">
+      ${o.status === 'ready' ? `
+      <div class="serve-to">
+        <span class="serve-label">${icon('bell')} Serve to</span>
+        <span class="serve-table">Table ${esc(o.table_label)}</span>
+        <span class="serve-wait">ready ${minutesSince(o.updated_at)}m</span>
+      </div>` : ''}
       <div class="head">
         <span class="tbl">${esc(o.table_label)}</span>
         <span class="muted">#${o.id} · ${clock(o.created_at)}</span>
@@ -120,7 +126,7 @@ function ticket(o) {
       <ul>${o.items.map((i) => `<li><b>${i.qty}×</b>${esc(i.name)}${i.note ? ` <span class="muted">(${esc(i.note)})</span>` : ''}</li>`).join('')}</ul>
       ${o.note ? `<div class="note">${icon('note')} ${esc(o.note)}</div>` : ''}
       <div class="actions">
-        ${NEXT[o.status].map(([s, label, kind]) => `<button class="btn ${kind}" data-id="${o.id}" data-status="${s}">${label}</button>`).join('')}
+        ${NEXT[o.status].map(([s, label, kind]) => `<button class="btn ${kind}" data-id="${o.id}" data-status="${s}">${s === 'served' ? `${icon('check')} Served to ${esc(o.table_label)}` : label}</button>`).join('')}
         ${o.status === 'placed' ? `<button class="btn danger" data-id="${o.id}" data-status="cancelled">Reject</button>` : ''}
       </div>
     </article>`;

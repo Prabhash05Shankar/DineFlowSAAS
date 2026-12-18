@@ -54,7 +54,10 @@ function connect() {
     else $('#live-dot').hidden = false;
   }, 250);
   socket.on('order:new', (o) => { chime(); toast(`New order · Table ${o.table_label}`); liveRefresh(); });
-  socket.on('order:update', liveRefresh);
+  socket.on('order:update', (o) => {
+    if (o.status === 'ready') { chime(); toast(`Order #${o.id} is ready · serve to Table ${o.table_label}`, 'ok'); }
+    liveRefresh();
+  });
   socket.on('order:deleted', liveRefresh);
   socket.on('request:new', (r) => { chime(); toast(`Table ${r.table_label}: ${REQUEST_LABEL[r.type] || r.type}`); liveRefresh(); });
   socket.on('request:update', liveRefresh);
@@ -108,6 +111,7 @@ async function renderLive() {
     </div>
     <div class="grid2">
       <div>
+        ${readyPanel(board.orders.filter((o) => o.status === 'ready'))}
         ${board.requests.length ? `
         <div class="card panel"><h2>${icon('bell')} Calls from tables</h2>
           ${board.requests.map((r) => `
@@ -125,7 +129,7 @@ async function renderLive() {
               <button class="btn ok small" data-paid="${s.id}" data-method="${esc(s.payment_method || 'cash')}">Mark paid</button></div>`).join('')}
         </div>` : ''}
         <div class="card panel"><h2>${icon('chef')} Orders in progress</h2>
-          ${board.orders.length ? board.orders.map((o) => `
+          ${board.orders.some((o) => o.status !== 'ready') ? board.orders.filter((o) => o.status !== 'ready').map((o) => `
             <div class="list-row"><span class="tbl-chip">${esc(o.table_label)}</span>
               <span class="grow"><b>#${o.id}</b> · ${o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}
                 <br><span class="muted small">${clock(o.created_at)} · ${ago(o.created_at)}${o.note ? ` · ${icon('note')} ${esc(o.note)}` : ''}</span></span>
@@ -157,6 +161,20 @@ async function renderLive() {
             : '<p class="muted">Everything is well stocked.</p>'}
         </div>
       </div>
+    </div>`;
+}
+
+function readyPanel(ready) {
+  if (!ready.length) return '';
+  return `
+    <div class="card panel ready-panel"><h2>${icon('bell')} Ready to serve <span class="pill ok">${ready.length}</span></h2>
+      ${ready.map((o) => `
+        <div class="list-row">
+          <div class="serve-chip"><small>Serve to</small>Table ${esc(o.table_label)}</div>
+          <span class="grow"><b>#${o.id}</b> · ${o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}
+            <br><span class="muted small">ready ${ago(o.updated_at)}</span></span>
+          <button class="btn ok small" data-order="${o.id}" data-status="served">${icon('check')} Served</button>
+        </div>`).join('')}
     </div>`;
 }
 
@@ -434,7 +452,7 @@ async function renderOrders() {
             <td class="small" style="white-space:nowrap">${clock(o.created_at)}<br><span class="muted">${ago(o.created_at)}</span></td>
             <td class="small items">${o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}${o.note ? `<br><span class="muted">${icon('note')} ${esc(o.note)}</span>` : ''}</td>
             <td class="num" style="text-align:right">${money(o.total)}</td>
-            <td><span class="pill ${kind(o.status)}">${STATUS_LABEL[o.status]}</span>${locked ? '<br><span class="muted small">Bill paid</span>' : ''}</td>
+            <td><span class="pill ${kind(o.status)}">${o.status === 'ready' ? `Ready · serve to ${esc(o.table_label)}` : STATUS_LABEL[o.status]}</span>${locked ? '<br><span class="muted small">Bill paid</span>' : ''}</td>
             <td style="white-space:nowrap;text-align:right">
               ${locked ? '' : `
                 ${o.status !== 'cancelled' ? `<button class="btn small" data-cancel-order="${o.id}">${icon('ban')} Cancel</button>` : ''}

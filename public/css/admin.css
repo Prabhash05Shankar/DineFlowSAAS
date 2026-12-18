@@ -95,3 +95,8 @@ table.data tr.off td { opacity: .55; }
 .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .order-row.cancelled td { color: var(--muted); }
 .order-row.cancelled .items { text-decoration: line-through; }
+
+.ready-panel { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 15%, transparent), var(--shadow); }
+.ready-panel h2 .ic { color: var(--ok); }
+.serve-chip { background: var(--ok); color: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 900; font-size: 1.15rem; line-height: 1.1; white-space: nowrap; }
+.serve-chip small { display: block; font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .9; }

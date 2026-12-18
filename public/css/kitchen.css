@@ -41,3 +41,14 @@
 .col .empty { color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 24px; }
 
 .alert .ic, .ticket .note .ic { width: 16px; height: 16px; }
+
+/* Ready tickets: which table the food goes to, big enough to read from across the pass. */
+.serve-to {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px;
+  background: var(--ok); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
+}
+.serve-label { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .9; display: flex; align-items: center; gap: 6px; }
+.serve-table { grid-column: 1; font-size: 2rem; font-weight: 900; line-height: 1.1; }
+.serve-wait { grid-column: 2; grid-row: 1 / span 2; font-weight: 800; font-variant-numeric: tabular-nums; background: rgba(0,0,0,.18); border-radius: 8px; padding: 4px 8px; }
+.serve-to .ic { width: 15px; height: 15px; }
+.col[data-col="ready"] .ticket .head .tbl { display: none; }
